@@ -1,0 +1,8 @@
+gymnasium>=1.0
+pygame-ce>=2.5          # CartPole rgb_array rendering used by RecordVideo
+moviepy>=1.0            # required by gymnasium.wrappers.RecordVideo (v1.4+)
+imageio-ffmpeg
+torch>=2.0
+wandb>=0.17
+numpy
+matplotlib
