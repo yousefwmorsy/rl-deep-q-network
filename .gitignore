@@ -1,5 +1,5 @@
 wandb/
-runs/
+runs*/
 __pycache__/
 .DS_Store
 evaluations/

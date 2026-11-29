@@ -10,10 +10,10 @@ import os
 import torch
 import wandb
 
-from dqn import DQNAgent
-from env_utils import choose_device, make_env
-from eval_utils import evaluate_and_log
-from train_utils import (
+from cartpole_env.dqn import DQNAgent
+from cartpole_env.env_utils import choose_device, make_env
+from cartpole_env.eval_utils import evaluate_and_log
+from cartpole_env.train_utils import (
     BATCH_SIZE, ENTITY, EPS_DECAY, EPS_END, EPS_START, GAMMA, LR, MEMORY_SIZE, PROJECT,
     SEED, TAU, VIDEO, WANDB_MODE,
 )

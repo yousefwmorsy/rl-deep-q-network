@@ -10,9 +10,9 @@ import numpy as np
 import torch
 import wandb
 
-from dqn import DQNAgent
-from env_utils import choose_device, make_env, state_to_tensor, MAX_STEPS
-from eval_utils import evaluate_and_log
+from cartpole_env.dqn import DQNAgent
+from cartpole_env.env_utils import choose_device, make_env, state_to_tensor, MAX_STEPS
+from cartpole_env.eval_utils import evaluate_and_log
 
 PROJECT, ENTITY, WANDB_MODE = "DQN-cartpole", None, os.getenv("WANDB_MODE", "online")
 SEED, OUTPUT_DIR = 42, "runs"

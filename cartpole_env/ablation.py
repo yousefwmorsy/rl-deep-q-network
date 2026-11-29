@@ -2,7 +2,7 @@
 
 import argparse
 
-from experiments import ABLATION_GRID, run_ablation, run_all_ablations
+from cartpole_env.experiments import ABLATION_GRID, run_ablation, run_all_ablations
 
 
 if __name__ == "__main__":

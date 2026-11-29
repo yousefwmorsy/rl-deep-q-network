@@ -7,7 +7,7 @@ W&B stays online by default; set WANDB_MODE=offline in the environment for local
 
 import wandb
 
-from train_utils import (
+from cartpole_env.train_utils import (
     BATCH_SIZE, ENTITY, EPISODES, EPS_DECAY, GAMMA, LR, MEMORY_SIZE, PROJECT, SEED,
     TAU, TEST_EPISODES, VIDEO, WANDB_MODE, device, train_agent,
 )
