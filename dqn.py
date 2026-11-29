@@ -142,5 +142,20 @@ class DQNAgent:
                 target_param.lerp_(policy_param, self.tau)
 
     def save(self, path, config=None):
-        torch.save({"algorithm": self.algorithm, "policy_state_dict": self.policy_net.state_dict(),
-                    "config": config or {}}, path)
+        payload = {"algorithm": self.algorithm,
+                   "policy_state_dict": self.policy_net.state_dict(),
+                   "config": config or {}}
+        if self.target_net is not None:
+            payload["target_state_dict"] = self.target_net.state_dict()
+        torch.save(payload, path)
+
+    def load(self, path, device=None):
+        """Restore a saved policy (and target, when available) for evaluation."""
+        payload = torch.load(path, map_location=device or self.device, weights_only=False)
+        state = payload.get("policy_state_dict") or payload.get("state_dict")
+        if state is None:
+            raise KeyError(f"No policy weights found in {path}")
+        self.policy_net.load_state_dict(state)
+        if self.algorithm == "ddqn" and payload.get("target_state_dict") is not None:
+            self.target_net.load_state_dict(payload["target_state_dict"])
+        return payload.get("config", {})
