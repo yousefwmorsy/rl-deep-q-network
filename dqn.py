@@ -141,30 +141,6 @@ class DQNAgent:
             for target_param, policy_param in zip(self.target_net.parameters(), self.policy_net.parameters()):
                 target_param.lerp_(policy_param, self.tau)
 
-    def hard_update_target(self):
-        """Occasionally overwrite the target net with the policy net (DDQN only)."""
-        if self.target_net is not None:
-            self.target_net.load_state_dict(self.policy_net.state_dict())
-
     def save(self, path, config=None):
         torch.save({"algorithm": self.algorithm, "policy_state_dict": self.policy_net.state_dict(),
                     "config": config or {}}, path)
-
-    @classmethod
-    def load(cls, path, device=None, n_observations=4, n_actions=2):
-        if device is None:
-            device = "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu"
-        checkpoint = torch.load(path, map_location=device, weights_only=False)
-        config = checkpoint.get("config", {})
-        agent = cls(
-            n_observations=n_observations, n_actions=n_actions, device=device,
-            algorithm=config.get("algorithm", checkpoint.get("algorithm", "dqn")),
-            gamma=config.get("gamma", 0.99), eps_start=config.get("eps_start", 0.9),
-            eps_end=config.get("eps_end", 0.01), eps_decay=config.get("eps_decay", 2500),
-            lr=config.get("lr", 3e-4), memory_size=config.get("memory_size", 10000),
-            batch_size=config.get("batch_size", 128), tau=config.get("tau", 0.005),
-        )
-        agent.policy_net.load_state_dict(checkpoint["policy_state_dict"])
-        if agent.target_net is not None:
-            agent.target_net.load_state_dict(agent.policy_net.state_dict())
-        return agent
