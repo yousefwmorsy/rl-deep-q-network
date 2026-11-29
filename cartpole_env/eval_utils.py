@@ -14,8 +14,8 @@ from cartpole_env.env_utils import run_test_episodes
 
 
 def evaluate_and_log(agent, test_env, run_name, n_episodes=100, base_seed=10000,
-                     output_dir="runs", step=None, video_folder=None):
-    durations, rewards = run_test_episodes(agent, test_env, n_episodes, base_seed)
+                     output_dir="runs", step=None, video_folder=None, max_steps=None):
+    durations, rewards = run_test_episodes(agent, test_env, n_episodes, base_seed, max_steps)
     # Close here so RecordVideo finalises the mp4 before we upload it.
     test_env.close()
     durations = np.asarray(durations)
@@ -71,6 +71,7 @@ def evaluate_and_log(agent, test_env, run_name, n_episodes=100, base_seed=10000,
         "test/results_table": table,
         "test/duration_figure": wandb.Image(figure_path),
         "test/duration_per_episode_figure": wandb.Image(line_path),
+        "test/max_steps": int(max_steps) if max_steps is not None else int(durations.max()),
     }, n_episodes)
 
     wandb.save(csv_path)

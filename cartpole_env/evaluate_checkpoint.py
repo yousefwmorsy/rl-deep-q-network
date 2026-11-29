@@ -1,7 +1,7 @@
-"""Evaluate a saved checkpoint on 100 CartPole-v1 test episodes.
+"""Evaluate a saved checkpoint on 100 test episodes of its recorded environment.
 
-Results are written to `evaluations/`, separate from the original sweep/ablation outputs.
-W&B logging remains online by default; set WANDB_MODE=offline for local-only logs.
+Results go to `evaluations*/`, separate from training outputs. W&B logging stays online by
+default; set WANDB_MODE=offline for local-only logs.
 """
 
 import argparse
@@ -11,22 +11,28 @@ import torch
 import wandb
 
 from cartpole_env.dqn import DQNAgent
-from cartpole_env.env_utils import choose_device, make_env
+from cartpole_env.env_utils import choose_device, env_spec, make_env
 from cartpole_env.eval_utils import evaluate_and_log
+from cartpole_env.experiments import ENV_CONFIGS
 from cartpole_env.train_utils import (
-    BATCH_SIZE, ENTITY, EPS_DECAY, EPS_END, EPS_START, GAMMA, LR, MEMORY_SIZE, PROJECT,
-    SEED, TAU, VIDEO, WANDB_MODE,
+    BATCH_SIZE, ENTITY, EPS_DECAY, EPS_END, EPS_START, GAMMA, LR, MEMORY_SIZE, SEED, TAU,
+    VIDEO, WANDB_MODE,
 )
 
 
-def evaluate_checkpoint(path, n_episodes=100, output_dir="evaluations", video=VIDEO, run_name=None):
+def evaluate_checkpoint(path, n_episodes=100, output_dir=None, video=VIDEO, run_name=None):
     """Load a checkpoint, run greedy test episodes, and log CSV/figures/video to W&B."""
     device = choose_device()
     payload = torch.load(path, map_location=device, weights_only=False)
     cfg = payload.get("config", {})
+    env_id = cfg.get("environment", "CartPole-v1")
+    spec = env_spec(env_id)
+    output_dir = output_dir or f"evaluations_{spec['slug']}"
 
     agent = DQNAgent(
-        4, 2, device,
+        cfg.get("n_observations", {"CartPole-v1": 4, "Acrobot-v1": 6, "MountainCar-v0": 2}[env_id]),
+        cfg.get("n_actions", 3 if env_id != "CartPole-v1" else 2),
+        device,
         algorithm=cfg.get("algorithm", "dqn"),
         gamma=cfg.get("gamma", GAMMA),
         eps_start=cfg.get("eps_start", EPS_START),
@@ -41,15 +47,17 @@ def evaluate_checkpoint(path, n_episodes=100, output_dir="evaluations", video=VI
 
     run_name = run_name or f"eval-{os.path.splitext(os.path.basename(path))[0]}"
     video_folder = os.path.join(output_dir, "videos", run_name, "test") if video else None
-    test_env = make_env(video_folder=video_folder, name_prefix=f"{run_name}-test",
+    test_env = make_env(env_id=env_id, video_folder=video_folder, name_prefix=f"{run_name}-test",
                         episode_trigger=lambda ep: ep == 0)
 
-    wandb.init(project=PROJECT, entity=ENTITY, name=run_name, mode=WANDB_MODE,
-               job_type="evaluation", tags=["evaluation", cfg.get("algorithm", "dqn")],
+    wandb.init(project=ENV_CONFIGS[env_id]["project"], entity=ENTITY, name=run_name,
+               mode=WANDB_MODE, job_type="evaluation",
+               tags=["evaluation", cfg.get("algorithm", "dqn")],
                config=dict(cfg, checkpoint=path, test_episodes=n_episodes, device=str(device)))
     results = evaluate_and_log(agent, test_env, run_name, n_episodes=n_episodes,
                                base_seed=20000 + int(cfg.get("seed", SEED)),
-                               output_dir=output_dir, step=None, video_folder=video_folder)
+                               output_dir=output_dir, step=None, video_folder=video_folder,
+                               max_steps=cfg.get("max_steps", spec["max_steps"]))
     wandb.summary.update({"test/mean_duration": results["mean"], "test/std_duration": results["std"]})
     wandb.finish()
     return results
