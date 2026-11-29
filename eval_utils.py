@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import wandb
 
-from cartpole_env.env_utils import run_test_episodes
+from env_utils import run_test_episodes
 
 
 def evaluate_and_log(agent, test_env, run_name, n_episodes=100, base_seed=10000,

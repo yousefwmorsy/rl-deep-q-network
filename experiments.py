@@ -4,8 +4,8 @@ from functools import partial
 
 import wandb
 
-from cartpole_env.env_utils import env_spec
-from cartpole_env.train_utils import (
+from env_utils import env_spec
+from train_utils import (
     BATCH_SIZE, ENTITY, EPS_DECAY, GAMMA, LR, MEMORY_SIZE, PROJECT, SEED, TAU,
     TEST_EPISODES, VIDEO, WANDB_MODE, device, train_agent,
 )
