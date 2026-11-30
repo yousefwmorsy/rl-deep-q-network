@@ -2,9 +2,11 @@
 
 CMPS458 Reinforcement Learning · Fall 2026
 
-**Team:** _Ahmed Mohammed Ahmed Abd Al-Jaleel-1230012,Yousef Wael Moursy-1230239_
+**Team:** _Ahmed Mohammed Ahmed Abd Al-Jaleel-1230012,Yousef Wael Moursy-1230293_
 
 **W&B project:** https://forge.coreweave.com/wandb/ahmedabdelglil21-cairo-university/rl-assignment3-dqn
+
+**Sample Report - Cartpole:** [Report Link](https://forge.coreweave.com/wandb/yousefwmorsy-/DQN-Cartpole/reports/Cartpole-DQN-and-DDQN--VmlldzoxODM3NzQ1OA?accessToken=n2r6emyjmp75pxl5eclo315s5jo76mlwevq2ppajnxfrra2uet2y9058j1gu0ook)
 
 ---
 
