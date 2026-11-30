@@ -14,3 +14,6 @@ videos/
 make_figures.py
 summarize.py
 
+runs*/
+.DS_Store
+evaluations/
