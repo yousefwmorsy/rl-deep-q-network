@@ -1,0 +1,14 @@
+project: rl-assignment3-dqn
+program: sweep_train.py
+method: bayes
+metric:
+  name: final_reward_avg100
+  goal: maximize
+parameters:
+  env: {value: CartPole-v1}
+  algo: {value: DDQN}
+  gamma: {values: [0.95, 0.99, 0.999]}
+  eps_decay: {values: [0.98, 0.99, 0.995]}
+  lr: {values: [0.0001, 0.0005, 0.001]}
+  memory_size: {values: [10000, 50000, 100000]}
+  batch_size: {values: [32, 64, 128]}
