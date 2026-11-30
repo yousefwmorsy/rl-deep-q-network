@@ -1,0 +1,16 @@
+# environment / caches
+.venv/
+__pycache__/
+
+# large files: W&B local logs, checkpoints, old results
+wandb/
+models/
+_old_results/
+
+# videos (can be added later with: git add -f videos/...)
+videos/
+
+# local helper scripts
+make_figures.py
+summarize.py
+
